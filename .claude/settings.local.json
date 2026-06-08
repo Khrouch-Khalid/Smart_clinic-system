@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc *)",
+      "Bash(curl -s -X POST http://localhost:5000/api/auth/register -H \"Content-Type: application/json\" -d \"{\\\\\"fullName\\\\\":\\\\\"Admin User\\\\\",\\\\\"email\\\\\":\\\\\"admin@clinic.com\\\\\",\\\\\"password\\\\\":\\\\\"admin123\\\\\",\\\\\"role\\\\\":\\\\\"ADMIN\\\\\"}\")",
+      "Bash(curl -s -X POST http://localhost:5000/api/auth/login -H \"Content-Type: application/json\" -d \"{\\\\\"email\\\\\":\\\\\"admin@clinic.com\\\\\",\\\\\"password\\\\\":\\\\\"admin123\\\\\"}\")",
+      "Bash(npm run *)",
+      "Bash(npx tsx -e ' *)",
+      "Bash(npx ts-node *)",
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\soufiane\\\\Desktop\\\\smart-clinic-system\\\\server\\\\src\" -Recurse | Where-Object { !$_.PSIsContainer } | Select-Object FullName)",
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\soufiane\\\\Desktop\\\\smart-clinic-system\\\\client\\\\src\" -Recurse | Where-Object { !$_.PSIsContainer } | Select-Object FullName)",
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\soufiane\\\\Desktop\\\\smart-clinic-system\\\\client\\\\src\\\\components\" -Recurse | Where-Object { !$_.PSIsContainer })",
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\soufiane\\\\Desktop\\\\smart-clinic-system\\\\client\\\\src\\\\pages\" -Recurse | Where-Object { !$_.PSIsContainer })",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\soufiane\\\\Desktop\\\\smart-clinic-system\\\\server\\\\src\" -Directory)",
+      "Bash(Select-Object Name)"
+    ]
+  }
+}

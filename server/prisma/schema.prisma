@@ -1,0 +1,215 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  RECEPTIONIST
+  DOCTOR
+  PATIENT
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  IN_CONSULTATION
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum ReminderStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum InvoiceStatus {
+  UNPAID
+  PAID
+  CANCELLED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  fullName  String
+  email     String   @unique
+  password  String
+  phone     String?
+  role      Role
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  doctorProfile       Doctor?
+  receptionistProfile Receptionist?
+  patientProfile      Patient?
+
+  createdAppointments Appointment[] @relation("CreatedAppointments")
+}
+
+model Doctor {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  specialization  String
+  bio             String?
+  consultationFee Decimal?
+  isAvailable     Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user           User                 @relation(fields: [userId], references: [id])
+  appointments   Appointment[]
+  availabilities DoctorAvailability[]
+  medicalRecords MedicalRecord[]
+}
+
+model Receptionist {
+  id         String   @id @default(uuid())
+  userId     String   @unique
+  shiftStart String?
+  shiftEnd   String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Patient {
+  id          String    @id @default(uuid())
+  userId      String?   @unique
+  fullName    String
+  email       String?
+  phone       String
+  dateOfBirth DateTime?
+  gender      Gender?
+  address     String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user           User?           @relation(fields: [userId], references: [id])
+  appointments   Appointment[]
+  medicalRecords MedicalRecord[]
+}
+
+model Appointment {
+  id          String  @id @default(uuid())
+  patientId   String
+  doctorId    String
+  createdById String?
+
+  startsAt DateTime
+  endsAt   DateTime
+  reason   String?
+  status   AppointmentStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  patient   Patient @relation(fields: [patientId], references: [id])
+  doctor    Doctor  @relation(fields: [doctorId], references: [id])
+  createdBy User?   @relation("CreatedAppointments", fields: [createdById], references: [id])
+
+  medicalRecord MedicalRecord?
+  reminders     Reminder[]
+  invoice       Invoice?
+
+  @@index([doctorId, startsAt])
+  @@index([patientId])
+  @@index([status])
+}
+
+model DoctorAvailability {
+  id          String  @id @default(uuid())
+  doctorId    String
+  dayOfWeek   Int
+  startTime   String
+  endTime     String
+  slotMinutes Int     @default(30)
+  isActive    Boolean @default(true)
+
+  doctor Doctor @relation(fields: [doctorId], references: [id])
+
+  @@index([doctorId, dayOfWeek])
+}
+
+model MedicalRecord {
+  id            String @id @default(uuid())
+  appointmentId String @unique
+  patientId     String
+  doctorId      String
+
+  symptoms        String?
+  diagnosisNotes  String?
+  prescription    String?
+  additionalNotes String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+  patient     Patient     @relation(fields: [patientId], references: [id])
+  doctor      Doctor      @relation(fields: [doctorId], references: [id])
+}
+
+model ClinicSettings {
+  id                     String   @id @default("default")
+  clinicName             String   @default("Smart Clinic")
+  phone                  String?
+  email                  String?
+  address                String?
+  currency               String   @default("MAD")
+  defaultConsultationFee Decimal?
+  defaultSlotMinutes     Int      @default(30)
+  workdayStart           String   @default("08:00")
+  workdayEnd             String   @default("18:00")
+  updatedAt              DateTime @updatedAt
+}
+
+model Invoice {
+  id            String        @id @default(uuid())
+  appointmentId String        @unique
+  amount        Decimal
+  currency      String        @default("MAD")
+  status        InvoiceStatus @default(UNPAID)
+  paidAt        DateTime?
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Reminder {
+  id            String         @id @default(uuid())
+  appointmentId String
+  channel       String         @default("WHATSAPP")
+  message       String
+  status        ReminderStatus @default(PENDING)
+  sentAt        DateTime?
+  errorMessage  String?
+  createdAt     DateTime       @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+
+  @@index([appointmentId])
+  @@index([status])
+}

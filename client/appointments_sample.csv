@@ -1,0 +1,5 @@
+﻿"Date","Time","Patient","Phone","Doctor","Status","Reason"
+"04/05/2026","09:00","Ahmed Benali","+212661234567","Dr. Karim Idrissi","COMPLETED","Follow-up"
+"04/05/2026","10:00","Fatima Zahrae","+212662345678","Dr. Karim Idrissi","CONFIRMED","Consultation"
+"04/05/2026","11:00","Mohamed Tazi","+212663456789","Dr. Sara Benchikh","CHECKED_IN","Chest pain"
+"05/05/2026","09:30","Nadia El Amrani","+212664567890","Dr. Sara Benchikh","PENDING",""
